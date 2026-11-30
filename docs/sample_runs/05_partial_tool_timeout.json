@@ -1,0 +1,82 @@
+{
+    "request_id": "d04e45dffa03",
+    "status": "partial",
+    "answer": "Audio-only (telephone) encounters are not acceptable for risk adjustment submission, even when the diagnosis is otherwise well documented. [policy_acme_payer-c2] Eligibility could not be confirmed (no response within 2.0s) [tool:check_member_eligibility].",
+    "citations": [
+        {
+            "chunk_id": "policy_acme_payer-c2",
+            "doc_id": "policy_acme_payer",
+            "section": "Acceptable encounters",
+            "quote": "Audio-only (telephone) encounters are not acceptable for risk adjustment submission, even when the diagnosis is otherwise well documented.",
+            "verification": "exact"
+        }
+    ],
+    "codes": [],
+    "tool_calls": [
+        {
+            "name": "check_member_eligibility",
+            "arguments": {
+                "member_id": "MOCK-9999"
+            },
+            "status": "timeout",
+            "error": "no response within 2.0s",
+            "latency_ms": 2000.2,
+            "initiated_by": "model"
+        }
+    ],
+    "confidence": 0.5,
+    "confidence_label": "medium",
+    "missing_information": [
+        "Member eligibility could not be confirmed because the eligibility service failed."
+    ],
+    "needs_human_review": true,
+    "review_reasons": [
+        "tool check_member_eligibility failed (timeout): no response within 2.0s"
+    ],
+    "meta": {
+        "backend": "offline",
+        "model": "offline-extractive-baseline",
+        "prompt_version": "v2",
+        "retrieved": [
+            {
+                "chunk_id": "policy_acme_payer-c3",
+                "score": 0.511
+            },
+            {
+                "chunk_id": "policy_acme_payer-c1",
+                "score": 0.315
+            },
+            {
+                "chunk_id": "policy_acme_payer-c2",
+                "score": 0.277
+            },
+            {
+                "chunk_id": "policy_acme_payer-c5",
+                "score": 0.223
+            },
+            {
+                "chunk_id": "policy_acme_payer-c4",
+                "score": 0.207
+            }
+        ],
+        "context_chunk_ids": [
+            "policy_acme_payer-c1",
+            "policy_acme_payer-c2",
+            "policy_acme_payer-c3",
+            "policy_acme_payer-c4",
+            "policy_acme_payer-c5"
+        ],
+        "context_truncated": false,
+        "llm_calls": 2,
+        "repair_attempts": 0,
+        "tokens_in": 2299,
+        "tokens_out": 179,
+        "est_cost_usd": 0.0,
+        "latency_ms": {
+            "retrieval": 0.2,
+            "llm": 0.5,
+            "tools": 2000.2,
+            "total": 2001.2
+        }
+    }
+}

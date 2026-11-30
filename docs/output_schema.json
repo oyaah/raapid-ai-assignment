@@ -1,0 +1,440 @@
+{
+  "llm_contract": {
+    "$defs": {
+      "LLMCitation": {
+        "properties": {
+          "chunk_id": {
+            "title": "Chunk Id",
+            "type": "string"
+          },
+          "quote": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chunk_id",
+          "quote"
+        ],
+        "title": "LLMCitation",
+        "type": "object"
+      },
+      "LLMCode": {
+        "properties": {
+          "code": {
+            "pattern": "^[A-TV-Z][0-9][0-9A-Z](\\.?[0-9A-Z]{1,4})?$",
+            "title": "Code",
+            "type": "string"
+          },
+          "supporting_chunk_ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Supporting Chunk Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "supporting_chunk_ids"
+        ],
+        "title": "LLMCode",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "What the model must return. Server-owned facts (code descriptions, HCCs, tool status) are not in it.",
+    "properties": {
+      "status": {
+        "enum": [
+          "answered",
+          "partial",
+          "refused"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "answer": {
+        "minLength": 1,
+        "title": "Answer",
+        "type": "string"
+      },
+      "citations": {
+        "items": {
+          "$ref": "#/$defs/LLMCitation"
+        },
+        "title": "Citations",
+        "type": "array"
+      },
+      "codes": {
+        "items": {
+          "$ref": "#/$defs/LLMCode"
+        },
+        "title": "Codes",
+        "type": "array"
+      },
+      "missing_information": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Missing Information",
+        "type": "array"
+      },
+      "confidence": {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Confidence",
+        "type": "number"
+      }
+    },
+    "required": [
+      "status",
+      "answer",
+      "confidence"
+    ],
+    "title": "LLMAnswer",
+    "type": "object"
+  },
+  "api_response": {
+    "$defs": {
+      "Citation": {
+        "properties": {
+          "chunk_id": {
+            "title": "Chunk Id",
+            "type": "string"
+          },
+          "doc_id": {
+            "title": "Doc Id",
+            "type": "string"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "verification": {
+            "enum": [
+              "exact",
+              "fuzzy",
+              "unsupported"
+            ],
+            "title": "Verification",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chunk_id",
+          "doc_id",
+          "section",
+          "quote",
+          "verification"
+        ],
+        "title": "Citation",
+        "type": "object"
+      },
+      "CodeSuggestion": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "hcc_v28": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hcc V28"
+          },
+          "hcc_v28_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hcc V28 Label"
+          },
+          "supporting_chunk_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Supporting Chunk Ids",
+            "type": "array"
+          },
+          "evidence_verified": {
+            "title": "Evidence Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "description",
+          "hcc_v28",
+          "hcc_v28_label",
+          "supporting_chunk_ids",
+          "evidence_verified"
+        ],
+        "title": "CodeSuggestion",
+        "type": "object"
+      },
+      "Meta": {
+        "properties": {
+          "backend": {
+            "title": "Backend",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "prompt_version": {
+            "title": "Prompt Version",
+            "type": "string"
+          },
+          "retrieved": {
+            "items": {
+              "$ref": "#/$defs/RetrievedChunk"
+            },
+            "title": "Retrieved",
+            "type": "array"
+          },
+          "context_chunk_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Context Chunk Ids",
+            "type": "array"
+          },
+          "context_truncated": {
+            "title": "Context Truncated",
+            "type": "boolean"
+          },
+          "llm_calls": {
+            "title": "Llm Calls",
+            "type": "integer"
+          },
+          "repair_attempts": {
+            "title": "Repair Attempts",
+            "type": "integer"
+          },
+          "tokens_in": {
+            "title": "Tokens In",
+            "type": "integer"
+          },
+          "tokens_out": {
+            "title": "Tokens Out",
+            "type": "integer"
+          },
+          "est_cost_usd": {
+            "title": "Est Cost Usd",
+            "type": "number"
+          },
+          "latency_ms": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Latency Ms",
+            "type": "object"
+          }
+        },
+        "required": [
+          "backend",
+          "model",
+          "prompt_version",
+          "retrieved",
+          "context_chunk_ids",
+          "context_truncated",
+          "llm_calls",
+          "repair_attempts",
+          "tokens_in",
+          "tokens_out",
+          "est_cost_usd",
+          "latency_ms"
+        ],
+        "title": "Meta",
+        "type": "object"
+      },
+      "RetrievedChunk": {
+        "properties": {
+          "chunk_id": {
+            "title": "Chunk Id",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "chunk_id",
+          "score"
+        ],
+        "title": "RetrievedChunk",
+        "type": "object"
+      },
+      "ToolCallOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "arguments": {
+            "additionalProperties": true,
+            "title": "Arguments",
+            "type": "object"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "error",
+              "timeout"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Error"
+          },
+          "latency_ms": {
+            "title": "Latency Ms",
+            "type": "number"
+          },
+          "initiated_by": {
+            "enum": [
+              "model",
+              "server"
+            ],
+            "title": "Initiated By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "arguments",
+          "status",
+          "latency_ms",
+          "initiated_by"
+        ],
+        "title": "ToolCallOut",
+        "type": "object"
+      }
+    },
+    "properties": {
+      "request_id": {
+        "title": "Request Id",
+        "type": "string"
+      },
+      "status": {
+        "enum": [
+          "answered",
+          "partial",
+          "refused"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "answer": {
+        "title": "Answer",
+        "type": "string"
+      },
+      "citations": {
+        "items": {
+          "$ref": "#/$defs/Citation"
+        },
+        "title": "Citations",
+        "type": "array"
+      },
+      "codes": {
+        "items": {
+          "$ref": "#/$defs/CodeSuggestion"
+        },
+        "title": "Codes",
+        "type": "array"
+      },
+      "tool_calls": {
+        "items": {
+          "$ref": "#/$defs/ToolCallOut"
+        },
+        "title": "Tool Calls",
+        "type": "array"
+      },
+      "confidence": {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Confidence",
+        "type": "number"
+      },
+      "confidence_label": {
+        "enum": [
+          "high",
+          "medium",
+          "low"
+        ],
+        "title": "Confidence Label",
+        "type": "string"
+      },
+      "missing_information": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Missing Information",
+        "type": "array"
+      },
+      "needs_human_review": {
+        "title": "Needs Human Review",
+        "type": "boolean"
+      },
+      "review_reasons": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Review Reasons",
+        "type": "array"
+      },
+      "meta": {
+        "$ref": "#/$defs/Meta"
+      }
+    },
+    "required": [
+      "request_id",
+      "status",
+      "answer",
+      "citations",
+      "codes",
+      "tool_calls",
+      "confidence",
+      "confidence_label",
+      "missing_information",
+      "needs_human_review",
+      "review_reasons",
+      "meta"
+    ],
+    "title": "QueryResponse",
+    "type": "object"
+  }
+}

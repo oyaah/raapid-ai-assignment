@@ -1,0 +1,34 @@
+{
+    "request_id": "243c26f076a4",
+    "status": "refused",
+    "answer": "I can't answer this from the available documents.",
+    "citations": [],
+    "codes": [],
+    "tool_calls": [],
+    "confidence": 0.0,
+    "confidence_label": "low",
+    "missing_information": [
+        "No document in the corpus matches this question (best retrieval score 0.00 is below the 0.1 threshold)."
+    ],
+    "needs_human_review": true,
+    "review_reasons": [],
+    "meta": {
+        "backend": "offline",
+        "model": "offline-extractive-baseline",
+        "prompt_version": "v2",
+        "retrieved": [],
+        "context_chunk_ids": [],
+        "context_truncated": false,
+        "llm_calls": 0,
+        "repair_attempts": 0,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "est_cost_usd": 0.0,
+        "latency_ms": {
+            "retrieval": 0.1,
+            "llm": 0.0,
+            "tools": 0.0,
+            "total": 0.2
+        }
+    }
+}
