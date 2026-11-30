@@ -91,7 +91,8 @@ class OpenAICompatLLM:
 
     def _post(self, body: dict) -> dict:
         payload = json.dumps(body).encode()
-        headers = {"Content-Type": "application/json", "Authorization": f"Bearer {self.api_key}"}
+        headers = {"Content-Type": "application/json", "Authorization": f"Bearer {self.api_key}",
+                   "User-Agent": "raapid-grounded-qa/1.0"}
         for attempt in range(self.max_retries + 1):
             delay = None
             try:
