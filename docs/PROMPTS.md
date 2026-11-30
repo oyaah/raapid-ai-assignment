@@ -1,9 +1,9 @@
 # Prompt versions and agent logic
 
-Both prompts live in `app/prompts.py`; switch with `PROMPT_VERSION=v1|v2` or `--prompt`. Compare them on the eval set with:
+All prompts live in `app/prompts.py`; switch with `PROMPT_VERSION=v1|v2|v3` or `--prompt`. v3 is the default. Compare them on the eval set with:
 
 ```bash
-python -m evals.run_evals --backend openai --prompt v1 v2
+python -m evals.run_evals --backend openai --prompt v1 v2 v3
 ```
 
 ## v1 (baseline)
@@ -18,7 +18,7 @@ Return JSON in this format:
  "missing_information": ["string"], "confidence": 0.0}
 ```
 
-## v2 (shipped)
+## v2
 
 Full text in `app/prompts.py` (~600 tokens). It has four blocks: EVIDENCE, ANSWERING, CODING, OUTPUT.
 
@@ -36,6 +36,22 @@ Full text in `app/prompts.py` (~600 tokens). It has four blocks: EVIDENCE, ANSWE
 | "Return JSON in this format" | One object, no markdown fences, no text around it, `[]` for empty lists | Fenced JSON, preambles, `null` lists that fail validation | Tolerant parser and repair turn |
 
 Design rule behind v2: every instruction that matters for safety is backed by a server-side check, so a prompt regression degrades into flagged output, not silent wrong output.
+
+## v3 (shipped): fixes from the first real run
+
+v2 was written before any LLM had run. The first Groq run (gpt-oss-120b) showed answers that were mostly correct but failed the contract in five ways. v3 is v2 plus one rule change per failure and a fictional format example:
+
+| Observed with v2 on gpt-oss-120b | v3 change |
+|---|---|
+| Sources listed in `citations`, but no `[chunk_id]` markers in the answer, so every answer was flagged and capped at 0.5 | A worked format example (fictional chunk IDs, so it can't leak answers) with markers inside the answer |
+| Patient facts ("the MI was in 2019") cited only to the policy | "Cite the clinical note chunk for every patient fact and the policy chunk for every rule" |
+| A tool listed as a citation (`"chunk_id": "tool:check_member_eligibility"`) | Tool results are cited only with `[tool:name]` markers; the server now also treats such entries as tool evidence |
+| Skipped `icd10_lookup` when the context already named the code | "Confirm every code with icd10_lookup, even when CONTEXT already names the code" |
+| `partial` for caveats nobody asked about | "Do not use partial for caveats the question did not ask about" |
+
+Result: v1 3/10, v2 4/10, **v3 8/10** cases; 41/44 checks; 0 unsupported citations; all 3 refusal cases correct in every version. The two remaining failures and their causes are in `docs/ARCHITECTURE.md` (one is a regression from my own rule-10 edit; the fix is to make the date of service explicitly optional).
+
+A model-specific finding: gpt-oss on Groq sometimes returns its JSON answer as a call to a nonexistent `json` tool, which Groq rejects with `400 tool_use_failed`. The client recovers the answer from the rejected generation (`app/llm.py`), and the v2/v3 output rule says "never as a tool call".
 
 ## Agent logic
 

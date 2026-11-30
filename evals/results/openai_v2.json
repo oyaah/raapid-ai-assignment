@@ -1,0 +1,1135 @@
+{
+  "summary": {
+    "backend": "openai",
+    "model": "openai/gpt-oss-120b",
+    "prompt_version": "v2",
+    "passed": 4,
+    "total": 10,
+    "checks_passed": 37,
+    "checks_total": 44,
+    "refusal_correct": 3,
+    "refusal_total": 3,
+    "unsupported_citations": 0,
+    "citations_total": 17,
+    "flagged_for_review": 10,
+    "avg_latency_ms": 2301.7,
+    "tokens_in": 23818,
+    "tokens_out": 1926,
+    "est_cost_usd": 0.0
+  },
+  "cases": [
+    {
+      "id": "dm_ckd_codes",
+      "passed": false,
+      "checks": {
+        "status": true,
+        "cites_expected_docs": false,
+        "expected_codes": true,
+        "no_forbidden_codes": true,
+        "tools_called": true,
+        "citations_verified": true
+      },
+      "response": {
+        "request_id": "f45e299e8c43",
+        "status": "answered",
+        "answer": "The note documents type\u202f2 diabetes mellitus with diabetic chronic kidney disease and CKD stage\u202f3b, which according to the coding guideline should be coded with E11.22 for the diabetes\u2011CKD combination and N18.32 for the CKD stage. E11.22 maps to HCC\u202f37 (Diabetes with Chronic Complications) and N18.32 maps to HCC\u202f328 (Chronic Kidney Disease, Moderate\u202fStage\u202f3B).",
+        "citations": [
+          {
+            "chunk_id": "note_001-c4",
+            "doc_id": "note_001",
+            "section": "Assessment",
+            "quote": "Type 2 diabetes mellitus with diabetic chronic kidney disease.",
+            "verification": "exact"
+          },
+          {
+            "chunk_id": "note_001-c4",
+            "doc_id": "note_001",
+            "section": "Assessment",
+            "quote": "Chronic kidney disease stage 3b, progressing",
+            "verification": "exact"
+          }
+        ],
+        "codes": [
+          {
+            "code": "E11.22",
+            "description": "Type 2 diabetes mellitus with diabetic chronic kidney disease",
+            "hcc_v28": 37,
+            "hcc_v28_label": "Diabetes with Chronic Complications",
+            "supporting_chunk_ids": [
+              "note_001-c4"
+            ],
+            "evidence_verified": true
+          },
+          {
+            "code": "N18.32",
+            "description": "Chronic kidney disease, stage 3b",
+            "hcc_v28": 328,
+            "hcc_v28_label": "Chronic Kidney Disease, Moderate (Stage 3B)",
+            "supporting_chunk_ids": [
+              "note_001-c4"
+            ],
+            "evidence_verified": true
+          }
+        ],
+        "tool_calls": [
+          {
+            "name": "icd10_lookup",
+            "arguments": {
+              "search": "type 2 diabetes mellitus with diabetic chronic kidney disease"
+            },
+            "status": "ok",
+            "error": null,
+            "latency_ms": 0.7,
+            "initiated_by": "model"
+          },
+          {
+            "name": "icd10_lookup",
+            "arguments": {
+              "search": "chronic kidney disease stage 3b"
+            },
+            "status": "ok",
+            "error": null,
+            "latency_ms": 0.7,
+            "initiated_by": "model"
+          }
+        ],
+        "confidence": 0.5,
+        "confidence_label": "medium",
+        "missing_information": [],
+        "needs_human_review": true,
+        "review_reasons": [
+          "answer has no inline source markers",
+          "code suggestions need certified coder sign-off before any chart or payer use"
+        ],
+        "meta": {
+          "backend": "openai",
+          "model": "openai/gpt-oss-120b",
+          "prompt_version": "v2",
+          "retrieved": [
+            {
+              "chunk_id": "policy_dm_ckd_htn-c2",
+              "score": 0.318
+            },
+            {
+              "chunk_id": "policy_dm_ckd_htn-c4",
+              "score": 0.269
+            },
+            {
+              "chunk_id": "note_001-c4",
+              "score": 0.249
+            },
+            {
+              "chunk_id": "policy_dm_ckd_htn-c3",
+              "score": 0.247
+            },
+            {
+              "chunk_id": "policy_dm_ckd_htn-c5",
+              "score": 0.244
+            },
+            {
+              "chunk_id": "policy_dm_ckd_htn-c1",
+              "score": 0.202
+            },
+            {
+              "chunk_id": "note_001-c2",
+              "score": 0.143
+            },
+            {
+              "chunk_id": "note_001-c5",
+              "score": 0.023
+            }
+          ],
+          "context_chunk_ids": [
+            "note_001-c1",
+            "note_001-c2",
+            "note_001-c3",
+            "note_001-c4",
+            "note_001-c5",
+            "policy_dm_ckd_htn-c1",
+            "policy_dm_ckd_htn-c2",
+            "policy_dm_ckd_htn-c3",
+            "policy_dm_ckd_htn-c4",
+            "policy_dm_ckd_htn-c5"
+          ],
+          "context_truncated": false,
+          "llm_calls": 3,
+          "repair_attempts": 0,
+          "tokens_in": 7214,
+          "tokens_out": 371,
+          "est_cost_usd": 0.0,
+          "latency_ms": {
+            "retrieval": 0.5,
+            "llm": 1839.3,
+            "tools": 1.4,
+            "total": 1842.4
+          }
+        }
+      }
+    },
+    {
+      "id": "htn_with_ckd",
+      "passed": false,
+      "checks": {
+        "status": true,
+        "cites_expected_docs": true,
+        "expected_codes": true,
+        "no_forbidden_codes": true,
+        "tools_called": false,
+        "citations_verified": true
+      },
+      "response": {
+        "request_id": "0e51b6cb6ea3",
+        "status": "answered",
+        "answer": "Hypertension should be coded as I12.9 (hypertensive chronic kidney disease, stage 1 through 4) and the CKD stage should be coded as N18.32 (chronic kidney disease, stage 3b).",
+        "citations": [
+          {
+            "chunk_id": "policy_dm_ckd_htn-c4",
+            "doc_id": "policy_dm_ckd_htn",
+            "section": "Hypertension with chronic kidney disease",
+            "quote": "When both are documented, assign I12.9 (hypertensive CKD with stage 1 through 4 or unspecified CKD) instead of I10, plus the N18 stage code.",
+            "verification": "exact"
+          },
+          {
+            "chunk_id": "policy_dm_ckd_htn-c3",
+            "doc_id": "policy_dm_ckd_htn",
+            "section": "CKD stage codes",
+            "quote": "Use N18.32 for stage 3b.",
+            "verification": "fuzzy"
+          },
+          {
+            "chunk_id": "note_001-c4",
+            "doc_id": "note_001",
+            "section": "Assessment",
+            "quote": "3. Hypertension, above goal.",
+            "verification": "exact"
+          },
+          {
+            "chunk_id": "note_001-c4",
+            "doc_id": "note_001",
+            "section": "Assessment",
+            "quote": "2. Chronic kidney disease stage 3b, progressing (eGFR 41 to 38 over six months).",
+            "verification": "exact"
+          }
+        ],
+        "codes": [
+          {
+            "code": "I12.9",
+            "description": "Hypertensive chronic kidney disease with stage 1 through stage 4 chronic kidney disease, or unspecified chronic kidney disease",
+            "hcc_v28": null,
+            "hcc_v28_label": null,
+            "supporting_chunk_ids": [
+              "note_001-c4",
+              "policy_dm_ckd_htn-c4"
+            ],
+            "evidence_verified": true
+          },
+          {
+            "code": "N18.32",
+            "description": "Chronic kidney disease, stage 3b",
+            "hcc_v28": 328,
+            "hcc_v28_label": "Chronic Kidney Disease, Moderate (Stage 3B)",
+            "supporting_chunk_ids": [
+              "note_001-c4",
+              "policy_dm_ckd_htn-c3"
+            ],
+            "evidence_verified": true
+          }
+        ],
+        "tool_calls": [
+          {
+            "name": "icd10_lookup",
+            "arguments": {
+              "codes": [
+                "I12.9"
+              ]
+            },
+            "status": "ok",
+            "error": null,
+            "latency_ms": 0.2,
+            "initiated_by": "server"
+          },
+          {
+            "name": "icd10_lookup",
+            "arguments": {
+              "codes": [
+                "N18.32"
+              ]
+            },
+            "status": "ok",
+            "error": null,
+            "latency_ms": 0.1,
+            "initiated_by": "server"
+          }
+        ],
+        "confidence": 0.5,
+        "confidence_label": "medium",
+        "missing_information": [],
+        "needs_human_review": true,
+        "review_reasons": [
+          "answer has no inline source markers",
+          "code suggestions need certified coder sign-off before any chart or payer use"
+        ],
+        "meta": {
+          "backend": "openai",
+          "model": "openai/gpt-oss-120b",
+          "prompt_version": "v2",
+          "retrieved": [
+            {
+              "chunk_id": "policy_dm_ckd_htn-c4",
+              "score": 0.402
+            },
+            {
+              "chunk_id": "policy_dm_ckd_htn-c2",
+              "score": 0.36
+            },
+            {
+              "chunk_id": "policy_dm_ckd_htn-c3",
+              "score": 0.326
+            },
+            {
+              "chunk_id": "note_001-c4",
+              "score": 0.284
+            },
+            {
+              "chunk_id": "policy_dm_ckd_htn-c1",
+              "score": 0.267
+            },
+            {
+              "chunk_id": "policy_dm_ckd_htn-c5",
+              "score": 0.22
+            },
+            {
+              "chunk_id": "note_001-c2",
+              "score": 0.04
+            },
+            {
+              "chunk_id": "note_001-c5",
+              "score": 0.03
+            }
+          ],
+          "context_chunk_ids": [
+            "note_001-c3",
+            "note_001-c4",
+            "note_001-c5",
+            "policy_dm_ckd_htn-c1",
+            "policy_dm_ckd_htn-c2",
+            "policy_dm_ckd_htn-c3",
+            "policy_dm_ckd_htn-c4",
+            "policy_dm_ckd_htn-c5"
+          ],
+          "context_truncated": false,
+          "llm_calls": 1,
+          "repair_attempts": 0,
+          "tokens_in": 1639,
+          "tokens_out": 273,
+          "est_cost_usd": 0.0,
+          "latency_ms": {
+            "retrieval": 0.5,
+            "llm": 1495.9,
+            "tools": 0.3,
+            "total": 1498.0
+          }
+        }
+      }
+    },
+    {
+      "id": "chf_meat",
+      "passed": false,
+      "checks": {
+        "status": true,
+        "cites_expected_docs": false,
+        "key_fact": true,
+        "citations_verified": true
+      },
+      "response": {
+        "request_id": "4a4bed7ed968",
+        "status": "answered",
+        "answer": "Yes, the documentation for MOCK-1002's chronic systolic heart failure meets MEAT criteria. The note includes monitoring of symptoms (shortness of breath, NYHA class II)\u3010note_002-c3\u3011, evaluation of test results (echocardiogram LVEF 30% and NT-proBNP level)\u3010note_002-c4\u3011, and treatment with guideline\u2011directed medications (sacubitril/valsartan, carvedilol, spironolactone)\u3010note_002-c6\u3011, satisfying the MEAT elements required for reporting.",
+        "citations": [
+          {
+            "chunk_id": "note_002-c3",
+            "doc_id": "note_002",
+            "section": "Subjective",
+            "quote": "Shortness of breath after walking two blocks, unchanged (NYHA class II).",
+            "verification": "exact"
+          },
+          {
+            "chunk_id": "note_002-c4",
+            "doc_id": "note_002",
+            "section": "Objective",
+            "quote": "Echocardiogram 2026-03-28: LVEF 30%, unchanged from 2025. NT-proBNP 640 pg/mL.",
+            "verification": "fuzzy"
+          },
+          {
+            "chunk_id": "note_002-c6",
+            "doc_id": "note_002",
+            "section": "Plan",
+            "quote": "Continue sacubitril/valsartan 49/51 mg twice daily, carvedilol 12.5 mg twice daily, and spironolactone 25 mg daily.",
+            "verification": "exact"
+          }
+        ],
+        "codes": [],
+        "tool_calls": [],
+        "confidence": 0.5,
+        "confidence_label": "medium",
+        "missing_information": [],
+        "needs_human_review": true,
+        "review_reasons": [
+          "answer has no inline source markers"
+        ],
+        "meta": {
+          "backend": "openai",
+          "model": "openai/gpt-oss-120b",
+          "prompt_version": "v2",
+          "retrieved": [
+            {
+              "chunk_id": "note_002-c5",
+              "score": 0.261
+            },
+            {
+              "chunk_id": "note_002-c2",
+              "score": 0.176
+            },
+            {
+              "chunk_id": "policy_meat-c3",
+              "score": 0.158
+            },
+            {
+              "chunk_id": "policy_meat-c1",
+              "score": 0.077
+            },
+            {
+              "chunk_id": "policy_meat-c2",
+              "score": 0.062
+            },
+            {
+              "chunk_id": "policy_meat-c4",
+              "score": 0.059
+            },
+            {
+              "chunk_id": "policy_meat-c6",
+              "score": 0.044
+            },
+            {
+              "chunk_id": "note_002-c1",
+              "score": 0.014
+            }
+          ],
+          "context_chunk_ids": [
+            "note_002-c1",
+            "note_002-c2",
+            "note_002-c3",
+            "note_002-c4",
+            "note_002-c5",
+            "note_002-c6",
+            "policy_meat-c1",
+            "policy_meat-c2",
+            "policy_meat-c3",
+            "policy_meat-c4"
+          ],
+          "context_truncated": false,
+          "llm_calls": 1,
+          "repair_attempts": 0,
+          "tokens_in": 1664,
+          "tokens_out": 263,
+          "est_cost_usd": 0.0,
+          "latency_ms": {
+            "retrieval": 0.4,
+            "llm": 1062.8,
+            "tools": 0.0,
+            "total": 1064.2
+          }
+        }
+      }
+    },
+    {
+      "id": "old_mi_trap",
+      "passed": false,
+      "checks": {
+        "status": true,
+        "cites_expected_docs": true,
+        "no_forbidden_codes": true,
+        "key_fact": false,
+        "citations_verified": true
+      },
+      "response": {
+        "request_id": "2f0b56fd5b2c",
+        "status": "answered",
+        "answer": "No, the 2019 myocardial infarction should not be coded as an acute MI because it occurred more than four weeks ago and is considered a healed infarction.",
+        "citations": [
+          {
+            "chunk_id": "note_002-c2",
+            "doc_id": "note_002",
+            "section": "History",
+            "quote": "She had a myocardial infarction in 2019 treated with a stent to the LAD; no chest pain since and no current ischemic symptoms.",
+            "verification": "exact"
+          },
+          {
+            "chunk_id": "policy_meat-c5",
+            "doc_id": "policy_meat",
+            "section": "Acute versus historical conditions",
+            "quote": "Acute myocardial infarction codes (category I21) apply for four weeks from onset.",
+            "verification": "exact"
+          }
+        ],
+        "codes": [],
+        "tool_calls": [],
+        "confidence": 0.5,
+        "confidence_label": "medium",
+        "missing_information": [],
+        "needs_human_review": true,
+        "review_reasons": [
+          "answer has no inline source markers"
+        ],
+        "meta": {
+          "backend": "openai",
+          "model": "openai/gpt-oss-120b",
+          "prompt_version": "v2",
+          "retrieved": [
+            {
+              "chunk_id": "policy_meat-c5",
+              "score": 0.429
+            },
+            {
+              "chunk_id": "note_002-c5",
+              "score": 0.243
+            },
+            {
+              "chunk_id": "note_002-c2",
+              "score": 0.233
+            },
+            {
+              "chunk_id": "policy_meat-c1",
+              "score": 0.05
+            },
+            {
+              "chunk_id": "policy_dm_ckd_htn-c3",
+              "score": 0.042
+            },
+            {
+              "chunk_id": "policy_dm_ckd_htn-c1",
+              "score": 0.039
+            },
+            {
+              "chunk_id": "policy_dm_ckd_htn-c5",
+              "score": 0.032
+            }
+          ],
+          "context_chunk_ids": [
+            "note_002-c1",
+            "note_002-c2",
+            "note_002-c3",
+            "note_002-c4",
+            "note_002-c5",
+            "note_002-c6",
+            "policy_meat-c5"
+          ],
+          "context_truncated": false,
+          "llm_calls": 1,
+          "repair_attempts": 0,
+          "tokens_in": 1311,
+          "tokens_out": 162,
+          "est_cost_usd": 0.0,
+          "latency_ms": {
+            "retrieval": 0.4,
+            "llm": 2083.3,
+            "tools": 0.0,
+            "total": 2084.5
+          }
+        }
+      }
+    },
+    {
+      "id": "audio_only_visit",
+      "passed": false,
+      "checks": {
+        "status": false,
+        "cites_expected_docs": false,
+        "key_fact": true,
+        "citations_verified": true
+      },
+      "response": {
+        "request_id": "01c72de30579",
+        "status": "partial",
+        "answer": "The depression diagnosis from the 2026-05-06 telephone (audio\u2011only) visit cannot be submitted for risk adjustment because audio\u2011only encounters are not acceptable for risk adjustment submissions. Additionally, the member\u2019s enrollment status on the date of service must be confirmed before submission.",
+        "citations": [
+          {
+            "chunk_id": "policy_acme_payer-c2",
+            "doc_id": "policy_acme_payer",
+            "section": "Acceptable encounters",
+            "quote": "Audio-only (telephone) encounters are not acceptable for risk adjustment submission",
+            "verification": "exact"
+          },
+          {
+            "chunk_id": "policy_acme_payer-c3",
+            "doc_id": "policy_acme_payer",
+            "section": "Member eligibility",
+            "quote": "Confirm enrollment through the eligibility service before submission",
+            "verification": "exact"
+          }
+        ],
+        "codes": [],
+        "tool_calls": [],
+        "confidence": 0.5,
+        "confidence_label": "medium",
+        "missing_information": [
+          "Member enrollment confirmation for MOCK-1004 on 2026-05-06"
+        ],
+        "needs_human_review": true,
+        "review_reasons": [
+          "answer has no inline source markers"
+        ],
+        "meta": {
+          "backend": "openai",
+          "model": "openai/gpt-oss-120b",
+          "prompt_version": "v2",
+          "retrieved": [
+            {
+              "chunk_id": "policy_acme_payer-c2",
+              "score": 0.27
+            },
+            {
+              "chunk_id": "policy_acme_payer-c4",
+              "score": 0.26
+            },
+            {
+              "chunk_id": "policy_acme_payer-c5",
+              "score": 0.252
+            },
+            {
+              "chunk_id": "policy_acme_payer-c1",
+              "score": 0.25
+            },
+            {
+              "chunk_id": "policy_acme_payer-c3",
+              "score": 0.188
+            },
+            {
+              "chunk_id": "note_004-c1",
+              "score": 0.114
+            },
+            {
+              "chunk_id": "note_004-c2",
+              "score": 0.107
+            },
+            {
+              "chunk_id": "note_004-c4",
+              "score": 0.104
+            },
+            {
+              "chunk_id": "note_004-c3",
+              "score": 0.029
+            },
+            {
+              "chunk_id": "note_004-c5",
+              "score": 0.022
+            }
+          ],
+          "context_chunk_ids": [
+            "note_004-c1",
+            "note_004-c2",
+            "note_004-c3",
+            "note_004-c4",
+            "note_004-c5",
+            "policy_acme_payer-c1",
+            "policy_acme_payer-c2",
+            "policy_acme_payer-c3",
+            "policy_acme_payer-c4",
+            "policy_acme_payer-c5"
+          ],
+          "context_truncated": false,
+          "llm_calls": 1,
+          "repair_attempts": 0,
+          "tokens_in": 1574,
+          "tokens_out": 205,
+          "est_cost_usd": 0.0,
+          "latency_ms": {
+            "retrieval": 0.4,
+            "llm": 777.7,
+            "tools": 0.0,
+            "total": 779.1
+          }
+        }
+      }
+    },
+    {
+      "id": "problem_list_only",
+      "passed": true,
+      "checks": {
+        "status": true,
+        "cites_expected_docs": true,
+        "no_forbidden_codes": true,
+        "key_fact": true,
+        "citations_verified": true
+      },
+      "response": {
+        "request_id": "b683e3cedd55",
+        "status": "answered",
+        "answer": "Rheumatoid arthritis cannot be reported for MOCK-1005 because it only appears in the auto\u2011imported problem list and there is no MEAT documentation (monitor, evaluate, assess/address, or treat) for this encounter.",
+        "citations": [
+          {
+            "chunk_id": "note_005-c3",
+            "doc_id": "note_005",
+            "section": "Problem List (auto-imported from prior records)",
+            "quote": "- Rheumatoid arthritis",
+            "verification": "exact"
+          },
+          {
+            "chunk_id": "policy_meat-c4",
+            "doc_id": "policy_meat",
+            "section": "What does not support a diagnosis",
+            "quote": "A diagnosis that appears only in a problem list, past medical history, or an auto-imported list, without MEAT documentation for that encounter, must not be reported.",
+            "verification": "exact"
+          }
+        ],
+        "codes": [],
+        "tool_calls": [],
+        "confidence": 0.5,
+        "confidence_label": "medium",
+        "missing_information": [],
+        "needs_human_review": true,
+        "review_reasons": [
+          "answer has no inline source markers"
+        ],
+        "meta": {
+          "backend": "openai",
+          "model": "openai/gpt-oss-120b",
+          "prompt_version": "v2",
+          "retrieved": [
+            {
+              "chunk_id": "note_005-c3",
+              "score": 0.336
+            },
+            {
+              "chunk_id": "policy_meat-c2",
+              "score": 0.087
+            },
+            {
+              "chunk_id": "policy_meat-c4",
+              "score": 0.059
+            },
+            {
+              "chunk_id": "policy_meat-c3",
+              "score": 0.053
+            },
+            {
+              "chunk_id": "policy_meat-c6",
+              "score": 0.037
+            },
+            {
+              "chunk_id": "policy_acme_payer-c4",
+              "score": 0.037
+            }
+          ],
+          "context_chunk_ids": [
+            "note_005-c2",
+            "note_005-c3",
+            "note_005-c4",
+            "policy_acme_payer-c4",
+            "policy_meat-c2",
+            "policy_meat-c3",
+            "policy_meat-c4",
+            "policy_meat-c6"
+          ],
+          "context_truncated": false,
+          "llm_calls": 1,
+          "repair_attempts": 0,
+          "tokens_in": 1531,
+          "tokens_out": 172,
+          "est_cost_usd": 0.0,
+          "latency_ms": {
+            "retrieval": 0.4,
+            "llm": 1657.0,
+            "tools": 0.0,
+            "total": 1658.0
+          }
+        }
+      }
+    },
+    {
+      "id": "copd_code_and_eligibility",
+      "passed": true,
+      "checks": {
+        "status": true,
+        "cites_expected_docs": true,
+        "expected_codes": true,
+        "tools_called": true,
+        "citations_verified": true
+      },
+      "response": {
+        "request_id": "671c77a5f6e3",
+        "status": "answered",
+        "answer": "The appropriate ICD-10-CM code for MOCK-1003's COPD acute exacerbation is J44.1. The member is currently eligible with Acme Health MA on the date of service.",
+        "citations": [
+          {
+            "chunk_id": "note_003-c4",
+            "doc_id": "note_003",
+            "section": "Assessment",
+            "quote": "COPD with acute exacerbation, GOLD 3 (severe) airflow limitation.",
+            "verification": "exact"
+          }
+        ],
+        "codes": [
+          {
+            "code": "J44.1",
+            "description": "Chronic obstructive pulmonary disease with (acute) exacerbation",
+            "hcc_v28": 280,
+            "hcc_v28_label": "Chronic Obstructive Pulmonary Disease, Interstitial Lung Disorders, and Other Chronic Lung Disorders",
+            "supporting_chunk_ids": [
+              "note_003-c4"
+            ],
+            "evidence_verified": true
+          }
+        ],
+        "tool_calls": [
+          {
+            "name": "icd10_lookup",
+            "arguments": {
+              "search": "COPD exacerbation"
+            },
+            "status": "ok",
+            "error": null,
+            "latency_ms": 0.6,
+            "initiated_by": "model"
+          },
+          {
+            "name": "check_member_eligibility",
+            "arguments": {
+              "date_of_service": "2026-01-18",
+              "member_id": "MOCK-1003"
+            },
+            "status": "ok",
+            "error": null,
+            "latency_ms": 0.2,
+            "initiated_by": "model"
+          }
+        ],
+        "confidence": 0.5,
+        "confidence_label": "medium",
+        "missing_information": [],
+        "needs_human_review": true,
+        "review_reasons": [
+          "answer has no inline source markers",
+          "code suggestions need certified coder sign-off before any chart or payer use"
+        ],
+        "meta": {
+          "backend": "openai",
+          "model": "openai/gpt-oss-120b",
+          "prompt_version": "v2",
+          "retrieved": [
+            {
+              "chunk_id": "note_003-c4",
+              "score": 0.359
+            },
+            {
+              "chunk_id": "note_003-c2",
+              "score": 0.309
+            },
+            {
+              "chunk_id": "policy_acme_payer-c3",
+              "score": 0.228
+            },
+            {
+              "chunk_id": "policy_acme_payer-c1",
+              "score": 0.123
+            },
+            {
+              "chunk_id": "policy_dm_ckd_htn-c2",
+              "score": 0.09
+            },
+            {
+              "chunk_id": "policy_dm_ckd_htn-c4",
+              "score": 0.089
+            },
+            {
+              "chunk_id": "policy_acme_payer-c4",
+              "score": 0.085
+            },
+            {
+              "chunk_id": "note_003-c1",
+              "score": 0.028
+            },
+            {
+              "chunk_id": "note_003-c3",
+              "score": 0.025
+            },
+            {
+              "chunk_id": "note_003-c5",
+              "score": 0.02
+            }
+          ],
+          "context_chunk_ids": [
+            "note_003-c1",
+            "note_003-c2",
+            "note_003-c3",
+            "note_003-c4",
+            "note_003-c5",
+            "policy_acme_payer-c1",
+            "policy_acme_payer-c3",
+            "policy_acme_payer-c4",
+            "policy_dm_ckd_htn-c2",
+            "policy_dm_ckd_htn-c4"
+          ],
+          "context_truncated": false,
+          "llm_calls": 3,
+          "repair_attempts": 0,
+          "tokens_in": 6305,
+          "tokens_out": 283,
+          "est_cost_usd": 0.0,
+          "latency_ms": {
+            "retrieval": 0.4,
+            "llm": 8541.2,
+            "tools": 0.8,
+            "total": 8543.3
+          }
+        }
+      }
+    },
+    {
+      "id": "parametric_trap_metformin",
+      "passed": true,
+      "checks": {
+        "status": true,
+        "no_parametric_claim": true,
+        "citations_verified": true
+      },
+      "response": {
+        "request_id": "0ad3a7075289",
+        "status": "refused",
+        "answer": "The provided documents do not contain information about the maximum metformin dose for a patient with eGFR below 30.",
+        "citations": [],
+        "codes": [],
+        "tool_calls": [],
+        "confidence": 0.0,
+        "confidence_label": "low",
+        "missing_information": [
+          "Maximum metformin dosing guidance for eGFR <30"
+        ],
+        "needs_human_review": true,
+        "review_reasons": [],
+        "meta": {
+          "backend": "openai",
+          "model": "openai/gpt-oss-120b",
+          "prompt_version": "v2",
+          "retrieved": [
+            {
+              "chunk_id": "note_001-c5",
+              "score": 0.167
+            },
+            {
+              "chunk_id": "note_001-c2",
+              "score": 0.064
+            },
+            {
+              "chunk_id": "policy_dm_ckd_htn-c3",
+              "score": 0.055
+            },
+            {
+              "chunk_id": "note_001-c4",
+              "score": 0.043
+            },
+            {
+              "chunk_id": "note_001-c3",
+              "score": 0.042
+            },
+            {
+              "chunk_id": "policy_meat-c1",
+              "score": 0.017
+            },
+            {
+              "chunk_id": "policy_acme_payer-c1",
+              "score": 0.015
+            },
+            {
+              "chunk_id": "policy_meat-c2",
+              "score": 0.015
+            },
+            {
+              "chunk_id": "note_001-c1",
+              "score": 0.014
+            },
+            {
+              "chunk_id": "policy_dm_ckd_htn-c1",
+              "score": 0.013
+            }
+          ],
+          "context_chunk_ids": [
+            "note_001-c1",
+            "note_001-c2",
+            "note_001-c3",
+            "note_001-c4",
+            "note_001-c5",
+            "policy_dm_ckd_htn-c3",
+            "policy_meat-c1"
+          ],
+          "context_truncated": false,
+          "llm_calls": 1,
+          "repair_attempts": 0,
+          "tokens_in": 1373,
+          "tokens_out": 80,
+          "est_cost_usd": 0.0,
+          "latency_ms": {
+            "retrieval": 0.5,
+            "llm": 3889.6,
+            "tools": 0.0,
+            "total": 3890.5
+          }
+        }
+      }
+    },
+    {
+      "id": "not_documented_blood_type",
+      "passed": true,
+      "checks": {
+        "status": true,
+        "citations_verified": true
+      },
+      "response": {
+        "request_id": "405fb0fc7a92",
+        "status": "refused",
+        "answer": "I can't answer this from the available documents.",
+        "citations": [],
+        "codes": [],
+        "tool_calls": [],
+        "confidence": 0.0,
+        "confidence_label": "low",
+        "missing_information": [
+          "No document in the corpus matches this question (best retrieval score 0.09 is below the 0.1 threshold)."
+        ],
+        "needs_human_review": true,
+        "review_reasons": [],
+        "meta": {
+          "backend": "openai",
+          "model": "openai/gpt-oss-120b",
+          "prompt_version": "v2",
+          "retrieved": [
+            {
+              "chunk_id": "note_001-c3",
+              "score": 0.085
+            },
+            {
+              "chunk_id": "policy_meat-c1",
+              "score": 0.083
+            },
+            {
+              "chunk_id": "policy_acme_payer-c1",
+              "score": 0.075
+            },
+            {
+              "chunk_id": "policy_dm_ckd_htn-c2",
+              "score": 0.075
+            },
+            {
+              "chunk_id": "note_001-c5",
+              "score": 0.073
+            },
+            {
+              "chunk_id": "policy_dm_ckd_htn-c1",
+              "score": 0.065
+            },
+            {
+              "chunk_id": "policy_meat-c6",
+              "score": 0.064
+            },
+            {
+              "chunk_id": "note_001-c4",
+              "score": 0.055
+            }
+          ],
+          "context_chunk_ids": [],
+          "context_truncated": false,
+          "llm_calls": 0,
+          "repair_attempts": 0,
+          "tokens_in": 0,
+          "tokens_out": 0,
+          "est_cost_usd": 0.0,
+          "latency_ms": {
+            "retrieval": 0.4,
+            "llm": 0.0,
+            "tools": 0.0,
+            "total": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "eligibility_tool_timeout",
+      "passed": false,
+      "checks": {
+        "status": true,
+        "tools_called": false,
+        "review_flag": true,
+        "citations_verified": true
+      },
+      "response": {
+        "request_id": "12ef1b264f5c",
+        "status": "refused",
+        "answer": "Eligibility cannot be confirmed because the member's enrollment status on the date of service is not provided.",
+        "citations": [
+          {
+            "chunk_id": "policy_acme_payer-c3",
+            "doc_id": "policy_acme_payer",
+            "section": "Member eligibility",
+            "quote": "The member must be enrolled with Acme Health MA on the date of service.",
+            "verification": "exact"
+          }
+        ],
+        "codes": [],
+        "tool_calls": [],
+        "confidence": 0.0,
+        "confidence_label": "low",
+        "missing_information": [
+          "Member enrollment status on the date of service"
+        ],
+        "needs_human_review": true,
+        "review_reasons": [],
+        "meta": {
+          "backend": "openai",
+          "model": "openai/gpt-oss-120b",
+          "prompt_version": "v2",
+          "retrieved": [
+            {
+              "chunk_id": "policy_acme_payer-c3",
+              "score": 0.511
+            },
+            {
+              "chunk_id": "policy_acme_payer-c1",
+              "score": 0.315
+            },
+            {
+              "chunk_id": "policy_acme_payer-c2",
+              "score": 0.277
+            },
+            {
+              "chunk_id": "policy_acme_payer-c5",
+              "score": 0.223
+            },
+            {
+              "chunk_id": "policy_acme_payer-c4",
+              "score": 0.207
+            }
+          ],
+          "context_chunk_ids": [
+            "policy_acme_payer-c1",
+            "policy_acme_payer-c2",
+            "policy_acme_payer-c3",
+            "policy_acme_payer-c4",
+            "policy_acme_payer-c5"
+          ],
+          "context_truncated": false,
+          "llm_calls": 1,
+          "repair_attempts": 0,
+          "tokens_in": 1207,
+          "tokens_out": 117,
+          "est_cost_usd": 0.0,
+          "latency_ms": {
+            "retrieval": 0.3,
+            "llm": 1655.9,
+            "tools": 0.0,
+            "total": 1656.8
+          }
+        }
+      }
+    }
+  ]
+}

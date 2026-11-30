@@ -31,7 +31,7 @@ class Settings:
     llm_reasoning_effort: str = ""
     price_in_per_m: float = 0.0
     price_out_per_m: float = 0.0
-    prompt_version: str = "v2"
+    prompt_version: str = "v3"
     top_k: int = 5
     min_retrieval_score: float = 0.10
     relative_score_floor: float = 0.3

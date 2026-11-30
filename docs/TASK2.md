@@ -2,20 +2,15 @@
 
 ## 1. Debug it
 
-An obvious first version of the parser:
+This is a real failure from building this service, not a hypothetical.
 
-```python
-def parse(text):
-    return LLMAnswer.model_validate_json(text[text.find("{"): text.rfind("}") + 1])
-```
+**What broke.** The first live run against Groq (`openai/gpt-oss-120b`) crashed on the smoke test: `HTTP 400 tool_use_failed: attempted to call tool 'json' which was not in request.tools`. The model had produced a perfectly good answer, but instead of writing the JSON as message text it emitted it as a call to a tool named `json`. Groq validates tool calls server-side and rejected the whole response. My client treated every non-retryable 4xx as fatal, so the request surfaced as a 502 and the answer was lost. Once the call was salvaged, the next layer failed the same way: the parsed answers had no inline `[chunk_id]` markers, so every answer was flagged and capped at 0.5 confidence.
 
-**How it fails in production.** A thinking model (Gemini 3, the o-series) spends part of `max_tokens` on reasoning and the visible answer stops mid-citation: `..."quote": "eGFR 41 to 38`. `rfind("}")` lands on the brace of an earlier citation object, so the slice is a syntactically broken prefix. The generic repair turn then asks the model to "fix the JSON" with the same token budget; it truncates again, three calls are wasted, and the request fails closed. A cousin of the same bug: prose after the JSON that contains a brace ("per the {MEAT} standard") makes `rfind` grab the wrong one.
+**How I'd detect it in production.** Error rate by provider error code (`tool_use_failed` hit the very first request, and in the first full run most single-call answers came back through it), the 502 rate, and two quality signals already logged per request: review-flag rate and confidence distribution. "Every answer at exactly 0.50" is a contract failure, not a model-quality problem. The smoke test in the run script caught it before the eval did.
 
-**Detection.** `repair_attempts` is already in `meta`; add `finish_reason` and the parse-failure type to the request log, and alert when the repair rate for a model or prompt version jumps. Add an eval case with a long answer.
+**Immediate fix (shipped).** On `400 tool_use_failed`, parse Groq's `failed_generation`: if it is a call to an unknown tool, use its arguments as the answer text; if it names a real tool, turn it into a normal tool call. Add "never as a tool call" to the output rule. For the markers, prompt v3 adds a fictional worked example. Tests: `test_groq_rejected_json_tool_call_is_salvaged`, `test_groq_rejected_call_to_a_real_tool_becomes_a_tool_call`. Result: 4/10 → 8/10 on the eval.
 
-**Immediate fix (shipped).** Check `finish_reason == "length"` before parsing and retry with twice the budget; it is not a repair case. Decode with `json.JSONDecoder().raw_decode` from the first `{`, which reads exactly one complete object and ignores trailing prose. Test: `test_truncated_output_retries_with_a_larger_token_budget`.
-
-**The design flaw.** The parser treated model output as text to slice instead of an untrusted, possibly incomplete message, and it had one recovery path for failures with different causes. The fix is to classify by cause: truncation → bigger budget; syntax or schema error → repair with the exact validator errors; semantic problems → guardrail flags, never a repair. Use the provider's structured-output mode where it exists as a first line of defence, and keep server-owned fields (HCC, descriptions, tool status) out of the model contract so an unexpected or wrong field can't change what we trust. Nested extras such as a model-added `"hcc": 37` are ignored because the server recomputes them; an unexpected top-level key is rejected because it signals the model has drifted from the contract.
+**The design flaw.** I asked the model for structured output through two different channels at once: free-text JSON for the answer and function calls for tools. A tool-tuned model reasonably routes "structured output" through the function-call channel. The robust design uses one mechanism: make the final answer itself a tool (`submit_answer` with the `LLMAnswer` schema), so the provider validates it, token usage is reported, and no salvage path is needed. The general lesson is the same one behind the guardrails: provider responses are untrusted input, and an error class ("bad request") can hide a recoverable answer. Classify failures by cause (truncation, wrong channel, schema error, semantic error) rather than by HTTP status.
 
 ## 2. RAG vs long context vs fine-tuning for HCC coding
 

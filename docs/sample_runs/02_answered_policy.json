@@ -1,94 +1,87 @@
 {
-    "request_id": "eaf3af293d1b",
-    "status": "answered",
-    "answer": "Audio-only (telephone) encounters are not acceptable for risk adjustment submission, even when the diagnosis is otherwise well documented. [policy_acme_payer-c2] Diagnoses are accepted for risk adjustment only from face-to-face visits or telehealth visits that use real-time audio and video. [policy_acme_payer-c2]",
-    "citations": [
-        {
-            "chunk_id": "policy_acme_payer-c2",
-            "doc_id": "policy_acme_payer",
-            "section": "Acceptable encounters",
-            "quote": "Audio-only (telephone) encounters are not acceptable for risk adjustment submission, even when the diagnosis is otherwise well documented.",
-            "verification": "exact"
-        },
-        {
-            "chunk_id": "policy_acme_payer-c2",
-            "doc_id": "policy_acme_payer",
-            "section": "Acceptable encounters",
-            "quote": "Diagnoses are accepted for risk adjustment only from face-to-face visits or telehealth visits that use real-time audio and video.",
-            "verification": "exact"
-        }
-    ],
-    "codes": [],
-    "tool_calls": [],
-    "confidence": 0.91,
-    "confidence_label": "high",
-    "missing_information": [],
-    "needs_human_review": false,
-    "review_reasons": [],
-    "meta": {
-        "backend": "offline",
-        "model": "offline-extractive-baseline",
-        "prompt_version": "v2",
-        "retrieved": [
-            {
-                "chunk_id": "policy_acme_payer-c2",
-                "score": 0.479
-            },
-            {
-                "chunk_id": "policy_acme_payer-c1",
-                "score": 0.209
-            },
-            {
-                "chunk_id": "policy_acme_payer-c3",
-                "score": 0.157
-            },
-            {
-                "chunk_id": "note_004-c1",
-                "score": 0.144
-            },
-            {
-                "chunk_id": "policy_acme_payer-c4",
-                "score": 0.125
-            },
-            {
-                "chunk_id": "policy_acme_payer-c5",
-                "score": 0.121
-            },
-            {
-                "chunk_id": "note_004-c4",
-                "score": 0.024
-            },
-            {
-                "chunk_id": "note_004-c3",
-                "score": 0.024
-            },
-            {
-                "chunk_id": "note_004-c5",
-                "score": 0.018
-            },
-            {
-                "chunk_id": "note_004-c2",
-                "score": 0.016
-            }
-        ],
-        "context_chunk_ids": [
-            "note_004-c1",
-            "note_004-c2",
-            "policy_acme_payer-c1",
-            "policy_acme_payer-c2",
-            "policy_acme_payer-c3"
-        ],
-        "context_truncated": false,
-        "llm_calls": 1,
-        "repair_attempts": 0,
-        "tokens_in": 1122,
-        "tokens_out": 198,
-        "est_cost_usd": 0.0,
-        "latency_ms": {
-            "retrieval": 0.3,
-            "llm": 0.2,
-            "tools": 0.0,
-            "total": 0.7
-        }
+  "request_id": "1eb0b5f46b11",
+  "status": "answered",
+  "answer": "Audio-only telephone visits are not acceptable for risk adjustment submission with Acme Health Medicare Advantage [policy_acme_payer-c2].",
+  "citations": [
+    {
+      "chunk_id": "policy_acme_payer-c2",
+      "doc_id": "policy_acme_payer",
+      "section": "Acceptable encounters",
+      "quote": "Audio-only (telephone) encounters are not acceptable for risk adjustment submission, even when the diagnosis is otherwise well documented.",
+      "verification": "exact"
     }
+  ],
+  "codes": [],
+  "tool_calls": [],
+  "confidence": 1.0,
+  "confidence_label": "high",
+  "missing_information": [],
+  "needs_human_review": false,
+  "review_reasons": [],
+  "meta": {
+    "backend": "openai",
+    "model": "openai/gpt-oss-120b",
+    "prompt_version": "v3",
+    "retrieved": [
+      {
+        "chunk_id": "policy_acme_payer-c2",
+        "score": 0.479
+      },
+      {
+        "chunk_id": "policy_acme_payer-c1",
+        "score": 0.209
+      },
+      {
+        "chunk_id": "policy_acme_payer-c3",
+        "score": 0.157
+      },
+      {
+        "chunk_id": "note_004-c1",
+        "score": 0.144
+      },
+      {
+        "chunk_id": "policy_acme_payer-c4",
+        "score": 0.125
+      },
+      {
+        "chunk_id": "policy_acme_payer-c5",
+        "score": 0.121
+      },
+      {
+        "chunk_id": "note_004-c4",
+        "score": 0.024
+      },
+      {
+        "chunk_id": "note_004-c3",
+        "score": 0.024
+      },
+      {
+        "chunk_id": "note_004-c5",
+        "score": 0.018
+      },
+      {
+        "chunk_id": "note_004-c2",
+        "score": 0.016
+      }
+    ],
+    "context_chunk_ids": [
+      "note_004-c1",
+      "note_004-c2",
+      "policy_acme_payer-c1",
+      "policy_acme_payer-c2",
+      "policy_acme_payer-c3"
+    ],
+    "context_truncated": false,
+    "llm_calls": 1,
+    "repair_attempts": 0,
+    "tokens_in": 1432,
+    "tokens_out": 126,
+    "est_cost_usd": 0.0,
+    "latency_ms": {
+      "retrieval": 0.1,
+      "llm": 820.6,
+      "tools": 0.0,
+      "total": 821.6
+    }
+  }
 }

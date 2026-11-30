@@ -61,23 +61,29 @@ Code: `app/agent.py` (orchestration), `retriever.py`, `ingest.py`, `tools.py`, `
 
 `evals/eval_set.json` has 10 cases: 7 answerable ones built around coding traps (E11.65 over-coding, I10 vs I12.9, old vs acute MI, an audio-only visit, a problem-list-only diagnosis, a two-tool COPD + eligibility question) and 3 that must refuse or flag (a metformin question the corpus can't answer but a model "knows", an undocumented blood type, an eligibility API timeout). Each case checks status, verified citations to the expected documents, expected and forbidden codes, tools called, the key fact, absence of parametric claims, the review flag, and that no citation is fabricated.
 
-| Run | Cases passed | Refusal/flag cases | Unsupported citations |
-|---|---|---|---|
-| Extractive baseline, no LLM (`--backend offline`) | 2/10 | 2/3 | 0/12 |
-| LLM, prompt v1 | run `--backend openai --prompt v1 v2`; writes `evals/results/openai_v1.md` | | |
-| LLM, prompt v2 | writes `evals/results/openai_v2.md` | | |
+LLM runs use `openai/gpt-oss-120b` on Groq (temperature 0, reasoning effort low); all three prompts were run back to back on the same code. Reports: `evals/results/`.
 
-The baseline is the floor: it only quotes sentences, so it never fabricates, but it can't reason. It answers the metformin trap because lexical overlap with one patient's plan looks like support, and lists I10 beside I12.9 because both appear in the cited sentence (the conflict check flags it and drops confidence to 0.5, but only a model can avoid it). Those are exactly the cases the v2 prompt rules target (see `docs/PROMPTS.md`).
+| Run | Cases passed | Checks passed | Refusal/flag cases | Unsupported citations | Avg latency |
+|---|---|---|---|---|---|
+| Extractive baseline, no LLM | 2/10 | | 2/3 | 0/12 | <1 s |
+| gpt-oss-120b, prompt v1 | 3/10 | 34/44 | 3/3 | 3/21 | 3.3 s |
+| gpt-oss-120b, prompt v2 | 4/10 | 37/44 | 3/3 | 0/17 | 2.3 s |
+| **gpt-oss-120b, prompt v3** | **8/10** | **41/44** | **3/3** | **0/19** | **1.5 s** |
+
+- **Why v1 and v2 score low although most answers are right.** The model put its sources in `citations` but wrote no `[chunk_id]` markers in the answer, so the marker check flagged every answer and capped confidence at 0.5. It also cited only the policy for patient facts ("the MI was in 2019"). The guardrails did their job; the prompt hadn't shown the format. v3 adds a fictional worked example and the rule "cite the note for every patient fact"; confidence on correct answers went from 0.50 to 0.89–1.00.
+- **The two v3 failures.** (1) `eligibility_tool_timeout`: the model refused without calling the eligibility tool ("date of service is missing"). That is a regression I introduced: after the first run I told rule 10 to pass the encounter's date of service, and with no encounter in context the model treated the date as required. Next change: say the date is optional. (2) `audio_only_visit`: the answer is right ("no, audio-only is not acceptable") but cites only the payer policy for the visit type and marks itself `partial` over an enrollment caveat nobody asked about.
+- **Variance.** In an earlier run on near-identical prompts, v1 and v2 each scored 5/10. With 10 cases, ±1–2 cases is noise; the v2 → v3 jump is not.
+- **Baseline.** It only quotes sentences, so it never fabricates, but it can't reason: it answers the metformin trap because lexical overlap with one patient's plan looks like support, and lists I10 beside I12.9 because both appear in the cited sentence.
 
 ## Cost, latency, scale
 
 - A question that uses a tool costs 2 LLM calls (the tool result needs a second pass): about 3–4k input and 0.3–0.5k output tokens (system prompt 600, tool schemas 230, context 350–800 per call). At $0.40/$1.60 per million tokens (GPT-4.1 mini list price) that is about $0.002 per question; at $1/$5 (mid tier) about $0.006. Exact counts are returned in `meta`.
-- Retrieval and guardrails take under 5 ms. End-to-end time is dominated by the two LLM round trips, roughly 2–6 s on a small model.
+- Measured on the v3 eval with gpt-oss-120b on Groq: 3.2k input and 0.26k output tokens per question on average, 1.5 s end to end (5 s worst case, with two tool rounds). Retrieval and guardrails take under 5 ms.
 - Thousands of documents a day: ingest and index offline in batches with incremental upserts; move the index to pgvector or OpenSearch with member and DOS filters; the service is stateless, so scale workers horizontally behind a queue with a rate-limit-aware concurrency cap; use the provider's Batch API for retrospective review (half price) and prompt caching for the static prefix. 10,000 documents a day at $0.002–0.006 is roughly $20–60 a day.
 
 ## Known limitations
 
-Lexical retrieval misses paraphrases that share no terms, and the 0.10 threshold is calibrated on 10 questions. Quote verification proves a quote exists, not that it entails the claim (no NLI or judge step yet). Regex de-identification misses names and addresses. The ICD/HCC table is a 21-code illustrative subset; V28 categories must be checked against the CMS files. No per-request deadline across retries, so a slow provider can hold a request for minutes. No authentication, persistence or async processing.
+The eval set has 10 cases, so differences of 1–2 cases are noise. Lexical retrieval misses paraphrases that share no terms, and the 0.10 threshold is calibrated on 10 questions. Quote verification proves a quote exists, not that it entails the claim (no NLI or judge step yet). Regex de-identification misses names and addresses. The ICD/HCC table is a 21-code illustrative subset; V28 categories must be checked against the CMS files. No per-request deadline across retries, so a slow provider can hold a request for minutes. No authentication, persistence or async processing.
 
 ## Productionising inside RAAPID
 

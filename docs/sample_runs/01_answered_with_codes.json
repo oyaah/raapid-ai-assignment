@@ -1,123 +1,144 @@
 {
-    "request_id": "c73b4b3717de",
-    "status": "answered",
-    "answer": "1. Type 2 diabetes mellitus with diabetic chronic kidney disease. [note_001-c4] The kidney disease is attributed to longstanding diabetes. [note_001-c4] ICD-10-CM presumes a causal relationship between diabetes and chronic kidney disease when both are documented, unless the provider states the CKD is due to another cause. [policy_dm_ckd_htn-c2] E11.22 (Type 2 diabetes mellitus with diabetic chronic kidney disease) maps to CMS-HCC V28 category 37 [tool:icd10_lookup].",
-    "citations": [
-        {
-            "chunk_id": "note_001-c4",
-            "doc_id": "note_001",
-            "section": "Assessment",
-            "quote": "1. Type 2 diabetes mellitus with diabetic chronic kidney disease.",
-            "verification": "exact"
-        },
-        {
-            "chunk_id": "note_001-c4",
-            "doc_id": "note_001",
-            "section": "Assessment",
-            "quote": "The kidney disease is attributed to longstanding diabetes.",
-            "verification": "exact"
-        },
-        {
-            "chunk_id": "policy_dm_ckd_htn-c2",
-            "doc_id": "policy_dm_ckd_htn",
-            "section": "Diabetes with chronic kidney disease",
-            "quote": "ICD-10-CM presumes a causal relationship between diabetes and chronic kidney disease when both are documented, unless the provider states the CKD is due to another cause.",
-            "verification": "exact"
-        }
-    ],
-    "codes": [
-        {
-            "code": "E11.22",
-            "description": "Type 2 diabetes mellitus with diabetic chronic kidney disease",
-            "hcc_v28": 37,
-            "hcc_v28_label": "Diabetes with Chronic Complications",
-            "supporting_chunk_ids": [
-                "note_001-c4"
-            ],
-            "evidence_verified": true
-        }
-    ],
-    "tool_calls": [
-        {
-            "name": "icd10_lookup",
-            "arguments": {
-                "codes": [],
-                "search": "What ICD-10 codes are supported for 's diabetes and kidney disease, and which HCCs do they map to?"
-            },
-            "status": "ok",
-            "error": null,
-            "latency_ms": 0.4,
-            "initiated_by": "model"
-        }
-    ],
-    "confidence": 0.87,
-    "confidence_label": "high",
-    "missing_information": [],
-    "needs_human_review": true,
-    "review_reasons": [
-        "code suggestions need certified coder sign-off before any chart or payer use"
-    ],
-    "meta": {
-        "backend": "offline",
-        "model": "offline-extractive-baseline",
-        "prompt_version": "v2",
-        "retrieved": [
-            {
-                "chunk_id": "policy_dm_ckd_htn-c2",
-                "score": 0.318
-            },
-            {
-                "chunk_id": "policy_dm_ckd_htn-c4",
-                "score": 0.269
-            },
-            {
-                "chunk_id": "note_001-c4",
-                "score": 0.249
-            },
-            {
-                "chunk_id": "policy_dm_ckd_htn-c3",
-                "score": 0.247
-            },
-            {
-                "chunk_id": "policy_dm_ckd_htn-c5",
-                "score": 0.244
-            },
-            {
-                "chunk_id": "policy_dm_ckd_htn-c1",
-                "score": 0.202
-            },
-            {
-                "chunk_id": "note_001-c2",
-                "score": 0.143
-            },
-            {
-                "chunk_id": "note_001-c5",
-                "score": 0.023
-            }
-        ],
-        "context_chunk_ids": [
-            "note_001-c1",
-            "note_001-c2",
-            "note_001-c3",
-            "note_001-c4",
-            "note_001-c5",
-            "policy_dm_ckd_htn-c1",
-            "policy_dm_ckd_htn-c2",
-            "policy_dm_ckd_htn-c3",
-            "policy_dm_ckd_htn-c4",
-            "policy_dm_ckd_htn-c5"
-        ],
-        "context_truncated": false,
-        "llm_calls": 2,
-        "repair_attempts": 0,
-        "tokens_in": 3726,
-        "tokens_out": 286,
-        "est_cost_usd": 0.0,
-        "latency_ms": {
-            "retrieval": 0.3,
-            "llm": 0.9,
-            "tools": 0.4,
-            "total": 2.1
-        }
+  "request_id": "b536a8d7d898",
+  "status": "answered",
+  "answer": "The encounter documents type 2 diabetes mellitus with diabetic chronic kidney disease and chronic kidney disease stage 3b, supporting ICD-10-CM code E11.22 (Diabetes with diabetic CKD) and N18.32 (CKD stage 3b) [note_001-c4]. The coding guideline states E11.22 should be used for type 2 diabetes with CKD and N18.32 for stage 3b CKD [policy_dm_ckd_htn-c2][policy_dm_ckd_htn-c3]. E11.22 maps to HCC 37 (Diabetes with Chronic Complications) and N18.32 maps to HCC 328 (Chronic Kidney Disease, Moderate (Stage 3B)) [tool:icd10_lookup].",
+  "citations": [
+    {
+      "chunk_id": "note_001-c4",
+      "doc_id": "note_001",
+      "section": "Assessment",
+      "quote": "1. Type 2 diabetes mellitus with diabetic chronic kidney disease.",
+      "verification": "exact"
+    },
+    {
+      "chunk_id": "policy_dm_ckd_htn-c2",
+      "doc_id": "policy_dm_ckd_htn",
+      "section": "Diabetes with chronic kidney disease",
+      "quote": "For type 2 diabetes with CKD, assign E11.22 ... and add a code from category N18 to identify the CKD stage.",
+      "verification": "fuzzy"
+    },
+    {
+      "chunk_id": "policy_dm_ckd_htn-c3",
+      "doc_id": "policy_dm_ckd_htn",
+      "section": "CKD stage codes",
+      "quote": "Use N18.32 for stage 3b.",
+      "verification": "fuzzy"
     }
+  ],
+  "codes": [
+    {
+      "code": "E11.22",
+      "description": "Type 2 diabetes mellitus with diabetic chronic kidney disease",
+      "hcc_v28": 37,
+      "hcc_v28_label": "Diabetes with Chronic Complications",
+      "supporting_chunk_ids": [
+        "note_001-c4"
+      ],
+      "evidence_verified": true
+    },
+    {
+      "code": "N18.32",
+      "description": "Chronic kidney disease, stage 3b",
+      "hcc_v28": 328,
+      "hcc_v28_label": "Chronic Kidney Disease, Moderate (Stage 3B)",
+      "supporting_chunk_ids": [
+        "note_001-c4"
+      ],
+      "evidence_verified": true
+    }
+  ],
+  "tool_calls": [
+    {
+      "name": "icd10_lookup",
+      "arguments": {
+        "search": "type 2 diabetes mellitus with diabetic chronic kidney disease"
+      },
+      "status": "ok",
+      "error": null,
+      "latency_ms": 1.0,
+      "initiated_by": "model"
+    },
+    {
+      "name": "icd10_lookup",
+      "arguments": {
+        "codes": [
+          "N18.32"
+        ]
+      },
+      "status": "ok",
+      "error": null,
+      "latency_ms": 0.2,
+      "initiated_by": "model"
+    }
+  ],
+  "confidence": 0.87,
+  "confidence_label": "high",
+  "missing_information": [],
+  "needs_human_review": true,
+  "review_reasons": [
+    "code suggestions need certified coder sign-off before any chart or payer use"
+  ],
+  "meta": {
+    "backend": "openai",
+    "model": "openai/gpt-oss-120b",
+    "prompt_version": "v3",
+    "retrieved": [
+      {
+        "chunk_id": "policy_dm_ckd_htn-c2",
+        "score": 0.318
+      },
+      {
+        "chunk_id": "policy_dm_ckd_htn-c4",
+        "score": 0.269
+      },
+      {
+        "chunk_id": "note_001-c4",
+        "score": 0.249
+      },
+      {
+        "chunk_id": "policy_dm_ckd_htn-c3",
+        "score": 0.247
+      },
+      {
+        "chunk_id": "policy_dm_ckd_htn-c5",
+        "score": 0.244
+      },
+      {
+        "chunk_id": "policy_dm_ckd_htn-c1",
+        "score": 0.202
+      },
+      {
+        "chunk_id": "note_001-c2",
+        "score": 0.143
+      },
+      {
+        "chunk_id": "note_001-c5",
+        "score": 0.023
+      }
+    ],
+    "context_chunk_ids": [
+      "note_001-c1",
+      "note_001-c2",
+      "note_001-c3",
+      "note_001-c4",
+      "note_001-c5",
+      "policy_dm_ckd_htn-c1",
+      "policy_dm_ckd_htn-c2",
+      "policy_dm_ckd_htn-c3",
+      "policy_dm_ckd_htn-c4",
+      "policy_dm_ckd_htn-c5"
+    ],
+    "context_truncated": false,
+    "llm_calls": 3,
+    "repair_attempts": 0,
+    "tokens_in": 7499,
+    "tokens_out": 520,
+    "est_cost_usd": 0.0,
+    "latency_ms": {
+      "retrieval": 0.1,
+      "llm": 4161.2,
+      "tools": 1.2,
+      "total": 4164.3
+    }
+  }
 }

@@ -3,7 +3,7 @@
 A FastAPI service that answers questions over synthetic clinical notes and coding/payer policies **only from retrieved evidence**, calls tools (ICD-10 lookup, eligibility API) inside the reasoning loop, and returns schema-validated JSON with verified citations, a confidence score, missing-information fields and a human-review flag.
 
 - Architecture and design note (Task 1): [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
-- Prompt v1 → v2 and agent logic: [`docs/PROMPTS.md`](docs/PROMPTS.md)
+- Prompt iteration v1 → v2 → v3 (with the failures that drove each change) and agent logic: [`docs/PROMPTS.md`](docs/PROMPTS.md)
 - Task 2 written answers: [`docs/TASK2.md`](docs/TASK2.md)
 - Eval set and results: [`evals/eval_set.json`](evals/eval_set.json), [`evals/results/`](evals/results/)
 - Output JSON Schema: [`docs/output_schema.json`](docs/output_schema.json); sample responses: [`docs/sample_runs/`](docs/sample_runs/)
@@ -34,11 +34,11 @@ curl -s localhost:8000/v1/query -H 'Content-Type: application/json' \
 | `GET /v1/chunks/{chunk_id}` | Opens a cited chunk so a reviewer can check the source |
 | `GET /health` | Backend, model, prompt version, chunk count |
 
-CLI: `python -m app.cli "your question" [--member-id MOCK-1001] [--backend offline|openai] [--prompt v1|v2]`
+CLI: `python -m app.cli "your question" [--member-id MOCK-1001] [--backend offline|openai] [--prompt v1|v2|v3]`
 
 ### LLM backends
 
-`LLM_BACKEND=openai` talks to any OpenAI-compatible Chat Completions endpoint (OpenAI, Google Gemini, Groq, Ollama). Presets are in `.env.example`; a free Gemini key from Google AI Studio is enough.
+`LLM_BACKEND=openai` talks to any OpenAI-compatible Chat Completions endpoint (OpenAI, Google Gemini, Groq, Ollama). Presets are in `.env.example`. The eval results in this repo come from Groq's free tier with `openai/gpt-oss-120b` (prompt v3: 8/10 cases, 0 unsupported citations).
 
 `LLM_BACKEND=offline` is a deterministic extractive baseline. It quotes the best-matching context sentences and calls tools by keyword. It is **not a model**: it lets the pipeline, tests and evals run without a key and gives the LLM a floor to beat.
 
@@ -47,7 +47,7 @@ CLI: `python -m app.cli "your question" [--member-id MOCK-1001] [--backend offli
 ```bash
 pytest -q                                                   # 34 tests, no network or key needed
 python -m evals.run_evals --backend offline                 # baseline
-python -m evals.run_evals --backend openai --prompt v1 v2   # LLM, both prompt versions
+python -m evals.run_evals --backend openai --prompt v1 v2 v3   # LLM, all prompt versions
 ```
 
 Tests cover each failure path: off-corpus refusal without an LLM call, malformed JSON repair, unexpected fields, repair exhaustion (fail closed), fabricated quotes, quotes that drop a negation, dangling citations, tool-only answers, invalid codes, contradictory codes, wrong HCCs in the answer text, codes with no note evidence, tool timeout, bad tool arguments, truncated output, the bounded tool loop, 429 retry with `Retry-After`, no retry on 401, and a full tool loop over HTTP against a stub provider.
@@ -62,7 +62,7 @@ app/
   ingest.py        PHI redaction, section-aware chunking
   tools.py         icd10_lookup, check_member_eligibility, timeout-bounded runner
   schema.py        LLM contract and API response models (Pydantic)
-  prompts.py       system prompts v1 and v2, repair prompt
+  prompts.py       system prompts v1, v2, v3 and the repair prompt
   llm.py           OpenAI-compatible client with retries and backoff
   offline_llm.py   extractive baseline / test double
   corpus/          8 synthetic documents (5 notes, 3 policies)

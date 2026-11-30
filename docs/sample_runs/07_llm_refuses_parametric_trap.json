@@ -1,0 +1,83 @@
+{
+  "request_id": "1eea5ac6d1b5",
+  "status": "refused",
+  "answer": "The provided context does not include information about the maximum metformin dose for patients with eGFR below 30.",
+  "citations": [],
+  "codes": [],
+  "tool_calls": [],
+  "confidence": 0.0,
+  "confidence_label": "low",
+  "missing_information": [
+    "Maximum metformin dosing guidance for eGFR <30"
+  ],
+  "needs_human_review": true,
+  "review_reasons": [],
+  "meta": {
+    "backend": "openai",
+    "model": "openai/gpt-oss-120b",
+    "prompt_version": "v3",
+    "retrieved": [
+      {
+        "chunk_id": "note_001-c5",
+        "score": 0.167
+      },
+      {
+        "chunk_id": "note_001-c2",
+        "score": 0.064
+      },
+      {
+        "chunk_id": "policy_dm_ckd_htn-c3",
+        "score": 0.055
+      },
+      {
+        "chunk_id": "note_001-c4",
+        "score": 0.043
+      },
+      {
+        "chunk_id": "note_001-c3",
+        "score": 0.042
+      },
+      {
+        "chunk_id": "policy_meat-c1",
+        "score": 0.017
+      },
+      {
+        "chunk_id": "policy_acme_payer-c1",
+        "score": 0.015
+      },
+      {
+        "chunk_id": "policy_meat-c2",
+        "score": 0.015
+      },
+      {
+        "chunk_id": "note_001-c1",
+        "score": 0.014
+      },
+      {
+        "chunk_id": "policy_dm_ckd_htn-c1",
+        "score": 0.013
+      }
+    ],
+    "context_chunk_ids": [
+      "note_001-c1",
+      "note_001-c2",
+      "note_001-c3",
+      "note_001-c4",
+      "note_001-c5",
+      "policy_dm_ckd_htn-c3",
+      "policy_meat-c1"
+    ],
+    "context_truncated": false,
+    "llm_calls": 1,
+    "repair_attempts": 0,
+    "tokens_in": 1617,
+    "tokens_out": 79,
+    "est_cost_usd": 0.0,
+    "latency_ms": {
+      "retrieval": 0.1,
+      "llm": 450.4,
+      "tools": 0.0,
+      "total": 450.8
+    }
+  }
+}

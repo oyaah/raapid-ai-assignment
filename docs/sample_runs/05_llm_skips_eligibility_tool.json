@@ -1,0 +1,69 @@
+{
+  "request_id": "09a23faec074",
+  "status": "refused",
+  "answer": "Eligibility cannot be confirmed because the date of service is missing.",
+  "citations": [
+    {
+      "chunk_id": "policy_acme_payer-c3",
+      "doc_id": "policy_acme_payer",
+      "section": "Member eligibility",
+      "quote": "Confirm enrollment through the eligibility service before submission; submissions for non-enrolled dates are rejected.",
+      "verification": "exact"
+    }
+  ],
+  "codes": [],
+  "tool_calls": [],
+  "confidence": 0.0,
+  "confidence_label": "low",
+  "missing_information": [
+    "date of service for eligibility check"
+  ],
+  "needs_human_review": true,
+  "review_reasons": [],
+  "meta": {
+    "backend": "openai",
+    "model": "openai/gpt-oss-120b",
+    "prompt_version": "v3",
+    "retrieved": [
+      {
+        "chunk_id": "policy_acme_payer-c3",
+        "score": 0.511
+      },
+      {
+        "chunk_id": "policy_acme_payer-c1",
+        "score": 0.315
+      },
+      {
+        "chunk_id": "policy_acme_payer-c2",
+        "score": 0.277
+      },
+      {
+        "chunk_id": "policy_acme_payer-c5",
+        "score": 0.223
+      },
+      {
+        "chunk_id": "policy_acme_payer-c4",
+        "score": 0.207
+      }
+    ],
+    "context_chunk_ids": [
+      "policy_acme_payer-c1",
+      "policy_acme_payer-c2",
+      "policy_acme_payer-c3",
+      "policy_acme_payer-c4",
+      "policy_acme_payer-c5"
+    ],
+    "context_truncated": false,
+    "llm_calls": 1,
+    "repair_attempts": 0,
+    "tokens_in": 1540,
+    "tokens_out": 153,
+    "est_cost_usd": 0.0,
+    "latency_ms": {
+      "retrieval": 0.1,
+      "llm": 1797.7,
+      "tools": 0.0,
+      "total": 1798.7
+    }
+  }
+}
