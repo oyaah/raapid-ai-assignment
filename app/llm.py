@@ -55,7 +55,8 @@ def _salvage_rejected_tool_call(detail: str, body: dict) -> dict | None:
                 "function": {"name": call["name"], "arguments": json.dumps(call["arguments"])}}]}
         else:
             message["content"] = json.dumps(call["arguments"])
-    return {"choices": [{"message": message, "finish_reason": "tool_use_failed"}], "usage": {}}
+    usage = {"prompt_tokens": len(json.dumps(body.get("messages", []))) // 4, "completion_tokens": len(generation) // 4}
+    return {"choices": [{"message": message, "finish_reason": "tool_use_failed"}], "usage": usage}
 
 
 def _retry_after(headers) -> float | None:

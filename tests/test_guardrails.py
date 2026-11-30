@@ -142,3 +142,14 @@ def test_conflicting_codes_are_flagged(make_service):
     codes = [{"code": c, "supporting_chunk_ids": ["note_001-c4"]} for c in ("I10", "I12.9")]
     service, _ = make_service([answer_json(codes=codes)])
     assert any("conflicting codes I10 + I12.9" in r for r in ask(service).review_reasons)
+
+
+def test_tool_listed_as_a_citation_is_treated_as_tool_evidence(make_service):
+    call = ToolCall("c1", "check_member_eligibility", '{"member_id": "MOCK-1001"}')
+    cites = [{"chunk_id": "note_001-c4", "quote": "Type 2 diabetes mellitus with diabetic chronic kidney disease."},
+             {"chunk_id": "tool:check_member_eligibility", "quote": "eligible: true"}]
+    final = answer_json(answer="Diabetes is documented [note_001-c4]. The member is eligible [tool:check_member_eligibility].",
+                        citations=cites)
+    service, _ = make_service([LLMResponse(None, [call], "tool_calls"), final])
+    resp = ask(service)
+    assert [c.chunk_id for c in resp.citations] == ["note_001-c4"] and not resp.review_reasons

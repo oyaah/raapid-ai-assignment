@@ -182,7 +182,12 @@ class GroundedQA:
 
     def _grounded_response(self, parsed: LLMAnswer, run: Run, hits, context, truncated) -> QueryResponse:
         by_id = {c.id: c for c in context}
-        citations = [self._citation(c, by_id, run) for c in parsed.citations]
+        ok_tools = {r.name for r in run.tool_records if r.status == "ok"}
+        tool_cites = [c.chunk_id[5:].strip() for c in parsed.citations if c.chunk_id.startswith("tool:")]
+        for name in tool_cites:
+            if name not in ok_tools:
+                run.reasons.append(f"answer cites tool '{name}' that did not return a result")
+        citations = [self._citation(c, by_id, run) for c in parsed.citations if not c.chunk_id.startswith("tool:")]
         markers = self._check_markers(parsed.answer, by_id, run)
         codes = self._verify_codes(parsed.codes, citations, by_id, run)
         self._check_stated_codes(parsed.answer, codes, run)
@@ -192,7 +197,7 @@ class GroundedQA:
                 run.reasons.append(f"tool {record.name} failed ({record.status}): {record.error}")
                 status = "partial" if status == "answered" else status
         verified = [c for c in citations if c.verification != "unsupported"]
-        tool_only = not citations and "[tool:" in parsed.answer
+        tool_only = not citations and ("[tool:" in parsed.answer or bool(tool_cites))
         if status != "refused" and markers == 0:
             run.reasons.append("answer has no inline source markers")
         if status != "refused" and not verified and not tool_only:

@@ -34,7 +34,30 @@ OUTPUT
 Write exactly one JSON object as your reply text, never as a tool call, and nothing else: no markdown fences, no text before or after it. Use [] for empty lists.
 {OUTPUT_SHAPE}"""
 
-SYSTEM_PROMPTS = {"v1": SYSTEM_PROMPT_V1, "v2": SYSTEM_PROMPT_V2}
+SYSTEM_PROMPT_V3 = SYSTEM_PROMPT_V2.replace(
+    "5. For every chunk you cite,",
+    "5. Cite the clinical note chunk for every patient fact (visit type, diagnosis, findings, treatment, dates) "
+    "and the policy chunk for every rule. Tool results are cited only with [tool:name] markers in the answer, "
+    "never in \"citations\". For every chunk you cite,",
+).replace(
+    "If you can answer only part of the question, or a tool fails,",
+    "Do not use \"partial\" for caveats the question did not ask about. If you can answer only part of the "
+    "question, or a tool fails,",
+).replace(
+    "Find and confirm every code with icd10_lookup",
+    "Find and confirm every code with icd10_lookup, even when CONTEXT already names the code",
+) + """
+
+Format example (fictional content, not from CONTEXT; markers sit inside the answer text):
+{"status": "answered",
+ "answer": "The note documents asthma treated with an inhaler [note_900-c3]. The payer accepts video visits [policy_900-c1]. J45.909 is a valid code [tool:icd10_lookup].",
+ "citations": [{"chunk_id": "note_900-c3", "quote": "Asthma, continue albuterol inhaler"},
+               {"chunk_id": "policy_900-c1", "quote": "video visits are accepted"}],
+ "codes": [{"code": "J45.909", "supporting_chunk_ids": ["note_900-c3"]}],
+ "missing_information": [],
+ "confidence": 0.9}"""
+
+SYSTEM_PROMPTS = {"v1": SYSTEM_PROMPT_V1, "v2": SYSTEM_PROMPT_V2, "v3": SYSTEM_PROMPT_V3}
 
 REPAIR_PROMPT = """Your previous reply could not be accepted: {error}
 Reply again with only the corrected JSON object that follows the required format. Do not call tools."""

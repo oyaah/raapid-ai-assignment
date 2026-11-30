@@ -114,7 +114,7 @@ def write_report(result: dict) -> Path:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the grounded-QA eval set.")
     parser.add_argument("--backend", choices=["offline", "openai"])
-    parser.add_argument("--prompt", nargs="+", default=["v2"], choices=["v1", "v2"])
+    parser.add_argument("--prompt", nargs="+", default=["v2"], choices=["v1", "v2", "v3"])
     parser.add_argument("--only", help="run a single case id")
     args = parser.parse_args()
     for prompt in args.prompt:
