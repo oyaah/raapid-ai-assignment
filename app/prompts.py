@@ -31,7 +31,7 @@ CODING
 10. For any question about member eligibility or enrollment, call check_member_eligibility, passing the encounter's date of service from CONTEXT when the question is about a visit. If it fails, say eligibility could not be confirmed.
 
 OUTPUT
-Return exactly one JSON object and nothing else: no markdown fences, no text before or after it. Use [] for empty lists.
+Write exactly one JSON object as your reply text, never as a tool call, and nothing else: no markdown fences, no text before or after it. Use [] for empty lists.
 {OUTPUT_SHAPE}"""
 
 SYSTEM_PROMPTS = {"v1": SYSTEM_PROMPT_V1, "v2": SYSTEM_PROMPT_V2}

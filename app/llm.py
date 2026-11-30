@@ -32,6 +32,32 @@ class LLMError(Exception):
         self.retryable = retryable
 
 
+def _salvage_rejected_tool_call(detail: str, body: dict) -> dict | None:
+    """Groq validates tool calls server-side. gpt-oss sometimes "calls" a tool named json to return
+    its answer, which Groq rejects with tool_use_failed. Recover the generation instead of failing."""
+    try:
+        error = json.loads(detail)["error"]
+    except (json.JSONDecodeError, KeyError, TypeError):
+        return None
+    if error.get("code") != "tool_use_failed" or not error.get("failed_generation"):
+        return None
+    generation = error["failed_generation"]
+    message = {"role": "assistant", "content": generation}
+    try:
+        call = json.loads(generation)
+    except json.JSONDecodeError:
+        call = None
+    if isinstance(call, dict) and isinstance(call.get("arguments"), dict):
+        known = {t["function"]["name"] for t in body.get("tools", [])}
+        if call.get("name") in known:
+            message = {"role": "assistant", "content": None, "tool_calls": [{
+                "id": "call_salvaged", "type": "function",
+                "function": {"name": call["name"], "arguments": json.dumps(call["arguments"])}}]}
+        else:
+            message["content"] = json.dumps(call["arguments"])
+    return {"choices": [{"message": message, "finish_reason": "tool_use_failed"}], "usage": {}}
+
+
 def _retry_after(headers) -> float | None:
     try:
         return min(float(headers.get("Retry-After")), 30.0)
@@ -100,8 +126,11 @@ class OpenAICompatLLM:
                 with urllib.request.urlopen(request, timeout=self.timeout_s) as resp:
                     return json.loads(resp.read())
             except urllib.error.HTTPError as exc:
-                detail = exc.read()[:300].decode(errors="replace")
-                error = LLMError(f"HTTP {exc.code}: {detail}", retryable=exc.code in RETRYABLE_STATUS)
+                detail = exc.read().decode(errors="replace")
+                salvaged = _salvage_rejected_tool_call(detail, body) if exc.code == 400 else None
+                if salvaged:
+                    return salvaged
+                error = LLMError(f"HTTP {exc.code}: {detail[:300]}", retryable=exc.code in RETRYABLE_STATUS)
                 if not error.retryable:
                     raise error from exc
                 delay = _retry_after(exc.headers)

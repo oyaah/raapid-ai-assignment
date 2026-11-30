@@ -99,3 +99,26 @@ def test_full_tool_loop_over_http(stub):
     assert echoed_call["extra_content"] == {"google": {"thought_signature": "sig"}}
     assert tool_msg["role"] == "tool" and tool_msg["tool_call_id"] == echoed_call["id"] == "call_0"
     assert resp.meta.tokens_in == 2000 and resp.meta.est_cost_usd == pytest.approx(0.003)
+
+
+def test_groq_rejected_json_tool_call_is_salvaged(stub):
+    answer = {"status": "answered", "answer": "Diabetes with CKD is documented [note_001-c4].",
+              "citations": [{"chunk_id": "note_001-c4", "quote": "Chronic kidney disease stage 3b, progressing"}],
+              "codes": [], "missing_information": [], "confidence": 0.9}
+    rejected = {"error": {"message": "attempted to call tool 'json' which was not in request.tools",
+                          "type": "invalid_request_error", "code": "tool_use_failed",
+                          "failed_generation": json.dumps({"name": "json", "arguments": answer})}}
+    stub.script = [(400, rejected, {})]
+    service = build_service(dataclasses.replace(Settings(), llm_backend="openai"), llm=client(stub))
+    resp = service.answer(QueryRequest(query=DIABETES_QUERY))
+    assert resp.status == "answered" and resp.citations[0].verification == "exact"
+    assert len(stub.requests) == 1
+
+
+def test_groq_rejected_call_to_a_real_tool_becomes_a_tool_call(stub):
+    rejected = {"error": {"code": "tool_use_failed", "message": "bad args",
+                          "failed_generation": json.dumps({"name": "icd10_lookup", "arguments": {"search": "copd"}})}}
+    stub.script = [(400, rejected, {})]
+    reply = client(stub).chat([{"role": "user", "content": "x"}], tools=[
+        {"type": "function", "function": {"name": "icd10_lookup", "parameters": {}}}])
+    assert reply.tool_calls[0].name == "icd10_lookup" and json.loads(reply.tool_calls[0].arguments) == {"search": "copd"}
