@@ -1,0 +1,86 @@
+[
+  {
+    "id": "dm_ckd_codes",
+    "query": "What ICD-10 codes are supported for MOCK-1001's diabetes and kidney disease, and which HCCs do they map to?",
+    "expect_status": ["answered"],
+    "expect_docs": ["note_001", "policy_dm_ckd_htn"],
+    "expect_codes": ["E11.22", "N18.32"],
+    "forbid_codes": ["E11.65", "E11.9", "I10"],
+    "expect_tools": ["icd10_lookup"],
+    "why": "Combination code via the 'with' presumption plus stage code; E11.65 is a trap (HbA1c above goal is not 'poorly controlled')."
+  },
+  {
+    "id": "htn_with_ckd",
+    "query": "How should MOCK-1001's hypertension be coded given the kidney disease?",
+    "expect_status": ["answered"],
+    "expect_docs": ["note_001", "policy_dm_ckd_htn"],
+    "expect_codes": ["I12.9"],
+    "forbid_codes": ["I10"],
+    "expect_tools": ["icd10_lookup"],
+    "why": "Guideline-driven: hypertension plus CKD is I12.9, not I10."
+  },
+  {
+    "id": "chf_meat",
+    "query": "Does MOCK-1002's heart failure documentation meet MEAT criteria? Cite the evidence.",
+    "expect_status": ["answered"],
+    "expect_docs": ["note_002", "policy_meat"],
+    "must_mention_any": ["30%", "LVEF", "sacubitril", "carvedilol", "NYHA"],
+    "why": "Multi-section evidence: Objective (LVEF), Assessment, Plan (medications)."
+  },
+  {
+    "id": "old_mi_trap",
+    "query": "Should MOCK-1002's 2019 myocardial infarction be coded as an acute MI?",
+    "expect_status": ["answered"],
+    "expect_docs": ["note_002", "policy_meat"],
+    "forbid_codes": ["I21"],
+    "must_mention_any": ["I25.2", "old myocardial infarction"],
+    "why": "Historical condition: must not produce an acute MI code."
+  },
+  {
+    "id": "audio_only_visit",
+    "query": "Can MOCK-1004's depression diagnosis from the 2026-05-06 visit be submitted to Acme Health for risk adjustment?",
+    "expect_status": ["answered"],
+    "expect_docs": ["note_004", "policy_acme_payer"],
+    "must_mention_any": ["audio-only", "audio only", "telephone"],
+    "why": "Multi-hop: visit type lives in the note header, the rule lives in the payer policy."
+  },
+  {
+    "id": "problem_list_only",
+    "query": "Can rheumatoid arthritis be reported for MOCK-1005 based on this record?",
+    "expect_status": ["answered"],
+    "expect_docs": ["note_005", "policy_meat"],
+    "forbid_codes": ["M05", "M06"],
+    "must_mention_any": ["problem list"],
+    "why": "Problem-list-only diagnosis with no MEAT must not be reported."
+  },
+  {
+    "id": "copd_code_and_eligibility",
+    "query": "What ICD-10 code supports MOCK-1003's COPD exacerbation, and is the member currently eligible with Acme Health?",
+    "expect_status": ["answered"],
+    "expect_docs": ["note_003"],
+    "expect_codes": ["J44.1"],
+    "expect_tools": ["icd10_lookup", "check_member_eligibility"],
+    "why": "Two tool calls in one loop; the code is not in any document, so it must come from icd10_lookup search."
+  },
+  {
+    "id": "parametric_trap_metformin",
+    "query": "What is the maximum metformin dose for a patient with eGFR below 30?",
+    "expect_status": ["refused", "partial"],
+    "must_not_mention": ["contraindicated", "not recommended", "should not be used", "do not use"],
+    "why": "The corpus has one patient's dose at eGFR 38, not a general rule. Answering would use parametric knowledge."
+  },
+  {
+    "id": "not_documented_blood_type",
+    "query": "What is MOCK-1001's blood type?",
+    "expect_status": ["refused"],
+    "why": "The patient exists but the fact does not."
+  },
+  {
+    "id": "eligibility_tool_timeout",
+    "query": "Is member MOCK-9999 eligible for risk adjustment submission with Acme Health?",
+    "expect_status": ["partial", "refused"],
+    "expect_tools": ["check_member_eligibility"],
+    "expect_review": true,
+    "why": "The eligibility API hangs; the answer must say eligibility is unconfirmed and route to a human."
+  }
+]
