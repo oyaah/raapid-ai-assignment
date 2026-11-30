@@ -71,11 +71,4 @@ tests/             pytest suite
 docs/              design note, prompts, Task 2, JSON Schema, sample runs
 ```
 
-## Walkthrough video outline (about 8 minutes)
 
-1. **Architecture (1 min):** the diagram in `docs/ARCHITECTURE.md`; the corpus; how a chunk looks (`GET /v1/chunks/note_004-c1`, with PHI redacted).
-2. **Happy path (2 min):** in `/docs`, ask the MOCK-1001 diabetes coding question. Walk through the JSON: inline `[chunk_id]` markers, `verification: exact`, codes with HCCs from `icd10_lookup`, `tool_calls`, confidence, token counts, cost and latency in `meta`.
-3. **Refusal and flag paths (2 min):** "What is the capital of France?" (refused before any LLM call, `llm_calls: 0`); "What is the maximum metformin dose for a patient with eGFR below 30?" (passes retrieval, so the model has to refuse: a related fact is not support); "Is member MOCK-9999 eligible…?" (eligibility API times out → `partial`, `needs_human_review`, reasons listed).
-4. **Repair path (1 min):** `OFFLINE_FAULT=malformed_once python -m app.cli "Are audio-only telephone visits acceptable?"` shows `repair_attempts: 1`; then `pytest -q`.
-5. **Evals (1.5 min):** run v1 and v2 live, open one failed case and explain it.
-6. **Human in the loop, PHI, cost, next steps (0.5 min).**
