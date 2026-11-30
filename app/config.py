@@ -55,6 +55,7 @@ class Settings:
             llm_api_key=env.get("LLM_API_KEY", cls.llm_api_key),
             llm_model=env.get("LLM_MODEL", cls.llm_model),
             llm_timeout_s=float(env.get("LLM_TIMEOUT_S", cls.llm_timeout_s)),
+            llm_max_retries=int(env.get("LLM_MAX_RETRIES", cls.llm_max_retries)),
             llm_max_tokens=int(env.get("LLM_MAX_TOKENS", cls.llm_max_tokens)),
             llm_token_param=env.get("LLM_TOKEN_PARAM", cls.llm_token_param),
             llm_temperature=env.get("LLM_TEMPERATURE", cls.llm_temperature),
